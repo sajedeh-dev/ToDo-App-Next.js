@@ -6,6 +6,7 @@ import { useAppData } from "../../context/AppData";
 import { STATUSES } from "../../utils/statuses";
 import LoadState from "../element/LoadState";
 import BoardColumn from "../module/BoardColumn";
+import { APP_NAME } from "../../utils/site";
 
 function BoardPage() {
   const { todos, state, retry, query, moveTask } = useAppData();
@@ -31,7 +32,7 @@ function BoardPage() {
   return (
     <>
       <Head>
-        <title>Board | Todo App</title>
+        <title>{`Board | ${APP_NAME}`}</title>
       </Head>
       <h1 className="mb-5 font-display text-4xl sm:text-5xl">Your board</h1>
 

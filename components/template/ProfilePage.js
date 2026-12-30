@@ -11,6 +11,7 @@ import Button from "../element/Button";
 import Field from "../element/Field";
 import GlassCard from "../element/GlassCard";
 import { Cube, Ring, Sphere } from "../element/GlassShapes";
+import { APP_NAME } from "../../utils/site";
 
 const FIELDS = [
   { name: "name", label: "Name", autoComplete: "given-name", required: true },
@@ -53,7 +54,7 @@ function ProfilePage() {
   return (
     <>
       <Head>
-        <title>Profile | Todo App</title>
+        <title>{`Profile | ${APP_NAME}`}</title>
       </Head>
       <h1 className="mb-5 font-display text-4xl sm:text-5xl">Your profile</h1>
 

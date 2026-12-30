@@ -1,6 +1,8 @@
-# Todo App
+<img src="public/logo.svg" alt="" width="96">
 
-A personal task board with a soft glassmorphism look. Write a task down, drag it from Todo to Done and see your progress at a glance.
+# Donimo
+
+*Done + domino:* finish one task and the next one follows. A personal task board with a soft glassmorphism look. Write a task down, drag it from Todo to Done and see your progress at a glance.
 
 **Demo:** https://to-do-app-next-js-one.vercel.app/
 

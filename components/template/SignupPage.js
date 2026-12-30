@@ -8,9 +8,10 @@ function SignupPage() {
 
   const signUpHandler = async (form) => {
     const res = await request("/api/auth/signup", "POST", form);
-    if (!res) return;
+    if (!res) return false;
     toast.success("Account created! You can sign in now.");
     router.push("/signin");
+    return true;
   };
 
   return (
@@ -24,6 +25,7 @@ function SignupPage() {
         link: "Sign in",
         href: "/signin",
       }}
+      isNew
       onSubmit={signUpHandler}
     />
   );

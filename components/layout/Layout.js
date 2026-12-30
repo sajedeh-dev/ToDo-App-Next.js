@@ -2,7 +2,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { signOut } from "next-auth/react";
 import {
-  FiCheck,
   FiColumns,
   FiHome,
   FiLogOut,
@@ -15,6 +14,8 @@ import { AppDataProvider, useAppData } from "../../context/AppData";
 import Avatar from "../element/Avatar";
 import Button from "../element/Button";
 import { Cube, Sphere } from "../element/GlassShapes";
+import { APP_NAME } from "../../utils/site";
+import { LogoMark } from "../element/Logo";
 
 const LINKS = [
   { href: "/dashboard", label: "Home", icon: FiHome },
@@ -50,10 +51,10 @@ function Sidebar() {
     <aside className="sticky top-4 hidden h-[calc(100vh-4.25rem)] w-20 shrink-0 flex-col items-center justify-between rounded-glass border border-white/70 bg-white/35 py-5 lg:flex">
       <Link
         href="/dashboard"
-        aria-label="Todo App"
-        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-white"
+        aria-label={`${APP_NAME} home`}
+        className="rounded-2xl"
       >
-        <FiCheck className="h-6 w-6" aria-hidden="true" />
+        <LogoMark className="h-12 w-12 drop-shadow-sm" />
       </Link>
       <nav aria-label="Main" className="flex flex-col gap-5">
         {LINKS.map((link) => (

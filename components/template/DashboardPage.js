@@ -17,6 +17,7 @@ import LoadState from "../element/LoadState";
 import StatusBadge from "../element/StatusBadge";
 import ProgressDonut from "../module/ProgressDonut";
 import WeeklyActivity from "../module/WeeklyActivity";
+import { APP_NAME } from "../../utils/site";
 
 const TILE =
   "group flex flex-col items-center justify-center gap-3 p-5 text-center font-bold transition hover:bg-white/80";
@@ -62,7 +63,7 @@ function DashboardPage() {
   return (
     <>
       <Head>
-        <title>Home | Todo App</title>
+        <title>{`Home | ${APP_NAME}`}</title>
       </Head>
       <h1 className="font-display text-4xl sm:text-5xl">
         Welcome back{profile?.name ? `, ${profile.name}` : ""}!

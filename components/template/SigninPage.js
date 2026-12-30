@@ -12,7 +12,9 @@ function SigninPage() {
     });
     if (!res?.ok) {
       toast.error(res?.error || "Could not sign in. Please try again.");
+      return false;
     }
+    return true;
   };
 
   return (
