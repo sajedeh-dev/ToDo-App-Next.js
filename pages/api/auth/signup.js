@@ -19,7 +19,7 @@ async function handler(req, res) {
   if (!email || !password) {
     return res.status(422).json({
       status: "failed",
-      message: "Invalid data",
+      message: "Email and password are required!",
     });
   }
 
@@ -33,8 +33,7 @@ async function handler(req, res) {
 
   const hashedPassword = await hashPassword(password);
 
-  const newUser = await User.create({ email: email, password: hashedPassword });
-  console.log(newUser);
+  await User.create({ email: email, password: hashedPassword });
 
   res.status(201).json({ status: "success", message: "Created user!" });
 }

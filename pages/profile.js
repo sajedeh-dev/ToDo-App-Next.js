@@ -1,26 +1,10 @@
 import ProfilePage from "../components/template/ProfilePage";
-import { getSession } from "next-auth/react";
+import { requireSession } from "../utils/requireSession";
 
-
-function Profile() {
+export default function Profile() {
   return <ProfilePage />;
 }
 
-export default Profile;
+Profile.appLayout = true;
 
-
-
-export async function getServerSideProps({ req }) {
-  const session = await getSession({ req });
-
-  if (!session) {
-    return {
-      redirect: {
-        destination: "/signin",
-        permanent: false,
-      },
-    };
-  }
-
-  return { props: {} };
-}
+export const getServerSideProps = requireSession;

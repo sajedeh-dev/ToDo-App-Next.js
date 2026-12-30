@@ -1,24 +1,15 @@
-
-import HomePage from '../components/template/HomePage'
 import { getSession } from "next-auth/react";
-
+import LandingPage from "../components/template/LandingPage";
 
 export default function Home() {
-  return (
-    <HomePage/>
-  )
+  return <LandingPage />;
 }
 
 export async function getServerSideProps({ req }) {
   const session = await getSession({ req });
 
-  if (!session) {
-    return {
-      redirect: {
-        destination: "/signin",
-        permanent: false,
-      },
-    };
+  if (session) {
+    return { redirect: { destination: "/dashboard", permanent: false } };
   }
 
   return { props: {} };

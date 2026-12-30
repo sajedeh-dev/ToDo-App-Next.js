@@ -1,10 +1,7 @@
-
-import SigninPage from '../components/template/SigninPage'
+import SigninPage from "../components/template/SigninPage";
 
 function Signin() {
-  return (
-    <SigninPage/>
-  )
+  return <SigninPage />;
 }
 
-export default Signin
+export default Signin;

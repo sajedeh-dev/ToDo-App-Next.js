@@ -1,7 +1,6 @@
 import { getSession } from "next-auth/react";
 import conectDB from "../../utils/conectDB";
 import User from "../../model/User";
-import { verifyPassword } from "../../utils/auth";
 
 async function handler(req, res) {
   try {
@@ -14,7 +13,6 @@ async function handler(req, res) {
   }
 
   const session = await getSession({ req });
-  console.log(session);
   if (!session) {
     return res
       .status(401)
@@ -28,35 +26,26 @@ async function handler(req, res) {
       .json({ status: "failed", message: "User doesn't exist!" });
   }
 
-  if (req.method === "POST") {
-    const { name, lastName, password, contact, position } = req.body;
-
-    const isValid = await verifyPassword(password, user.password);
-
-    if (!isValid) {
-      return res.status(422).json({
-        status: "failed",
-        message: "password is incorrect!",
-      });
-    }
-
-    user.name = name;
-    user.lastName = lastName;
-    user.contact = contact;
-    user.position = position;
-    user.save();
-
+  if (req.method === "GET") {
     res.status(200).json({
       status: "success",
-      data: { name, lastName, contact, position, email: session.user.email },
-    });
-  } else if (req.method === "GET") {
-    res.status(200).json({
-      status: "success",
-      data: { name: user.name, lastName: user.lastName, email: user.email },
+      data: {
+        name: user.name,
+        lastName: user.lastName,
+        contact: user.contact,
+        position: user.position,
+        email: user.email,
+      },
     });
   } else if (req.method === "PUT") {
     const { name, lastName, contact, position } = req.body;
+
+    if (!name || !lastName) {
+      return res.status(422).json({
+        status: "failed",
+        message: "Name and last name are required!",
+      });
+    }
 
     user.name = name;
     user.lastName = lastName;

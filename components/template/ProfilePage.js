@@ -1,88 +1,116 @@
+import Head from "next/head";
 import { useEffect, useState } from "react";
-import { CgProfile } from "react-icons/cg";
-import ProfileForm from "../module/ProfileForm";
-import ProfileData from "../module/ProfileData";
+import { signOut } from "next-auth/react";
+import { FiLogOut } from "react-icons/fi";
+import { toast } from "react-toastify";
+
+import { useAppData } from "../../context/AppData";
+import { request } from "../../utils/request";
+import Avatar from "../element/Avatar";
+import Button from "../element/Button";
+import Field from "../element/Field";
+import GlassCard from "../element/GlassCard";
+import { Cube, Ring, Sphere } from "../element/GlassShapes";
+
+const FIELDS = [
+  { name: "name", label: "Name", autoComplete: "given-name", required: true },
+  {
+    name: "lastName",
+    label: "Last name",
+    autoComplete: "family-name",
+    required: true,
+  },
+  { name: "contact", label: "Contact", placeholder: "Phone or social link" },
+  { name: "position", label: "Position", placeholder: "What you do" },
+];
 
 function ProfilePage() {
-  const [name, setName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [password, setPassword] = useState("");
-  const [contact, setContact] = useState("");
-  const [position, setPosition] = useState("");
-
-  const [isEditing, setIsEditing] = useState(false);
-
-  const [data, setData] = useState(null);
+  const { profile, setProfile } = useAppData();
+  const [form, setForm] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    if (!profile) return;
+    setForm(
+      Object.fromEntries(FIELDS.map(({ name }) => [name, profile[name] || ""]))
+    );
+  }, [profile]);
 
-  const fetchProfile = async () => {
-    const res = await fetch("/api/profile");
-    const data = await res.json();
-    if (data.status === "success" && data.data.name && data.data.lastName) {
-      setData(data.data);
-      setContact(data.data.contact || "");
-      setPosition(data.data.position || "");
-    }
+  const submitHandler = async (e) => {
+    e.preventDefault();
+    setIsSaving(true);
+    const res = await request("/api/profile", "PUT", form);
+    setIsSaving(false);
+    if (!res) return;
+    setProfile(res.data);
+    toast.success("Profile saved");
   };
 
-  const submitHandler = async () => {
-    const res = await fetch("/api/profile", {
-      method: "POST",
-      body: JSON.stringify({ name, lastName, password  }),
-      headers: { "Content-Type": "application/json" },
-    });
-    const data = await res.json();
-    console.log(data);
-  };
-
-  const updateHandler = async () => {
-    const res = await fetch("/api/profile", {
-      method: "PUT",
-      body: JSON.stringify({ name, lastName, contact, position  }),
-      headers: { "Content-Type": "application/json" },
-    });
-    const data = await res.json();
-    if (data.status === "success") {
-      setData(data.data);
-      setIsEditing(false);
-    }
-  };
+  const isChanged =
+    form && FIELDS.some(({ name }) => form[name] !== (profile[name] || ""));
+  const fullName = [profile?.name, profile?.lastName].filter(Boolean).join(" ");
 
   return (
-    <div className="px-8  overflow-y-auto  bg-gradient-to-tr from-pink-100 to-sky-50 pt-8 border-r rounded-xl shadow-lg h-screen  ">
-      <div className=" flex items-center gap-4">
-        <CgProfile className="text-purple-800 size-6" />
-        <h2 className=" font-bold text-xl text-purple-600 ">
-          Account Information
-        </h2>
-      </div>
+    <>
+      <Head>
+        <title>Profile | Todo App</title>
+      </Head>
+      <h1 className="mb-5 font-display text-4xl sm:text-5xl">Your profile</h1>
 
-      {data && !isEditing ? (
-        <ProfileData data={data} setIsEditing={setIsEditing} />
-      ) : (
-        <ProfileForm
-          name={name}
-          lastName={lastName}
-          password={password}
-          contact={contact}
-          position={position}
-          setName={setName}
-          setLastName={setLastName}
-          setPassword={setPassword}
-          setContact={setContact}
-          setPosition={setPosition}
-          onSubmit={data ? updateHandler : submitHandler}
-          isEditMode={!!data}
-        />
-      )}
-    </div>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <GlassCard className="relative flex flex-col items-center overflow-hidden bg-gradient-to-b from-pastel-lilac/80 to-white/40 p-8 text-center">
+          <Sphere className="absolute -left-6 top-6 h-24 w-24 animate-float" />
+          <Cube className="absolute -right-3 top-3 h-20 w-20 animate-float [animation-delay:-3s]" />
+          <Ring className="absolute -bottom-6 -right-4 h-28 w-28 animate-float [animation-delay:-5s]" />
+          <Avatar profile={profile} className="relative h-28 w-28 text-4xl" />
+          <p className="relative mt-5 text-xl font-bold">
+            {fullName || (profile ? "Add your name" : "\u00a0")}
+          </p>
+          {profile?.position && (
+            <p className="relative text-ink-muted">{profile.position}</p>
+          )}
+          <p className="relative mt-1 max-w-full break-words text-sm text-ink-muted">
+            {profile?.email}
+          </p>
+          <Button
+            variant="secondary"
+            className="relative mt-8"
+            onClick={() => signOut({ callbackUrl: "/" })}
+          >
+            <FiLogOut aria-hidden="true" /> Log out
+          </Button>
+        </GlassCard>
+
+        <GlassCard
+          as="form"
+          onSubmit={submitHandler}
+          className="p-6 sm:p-8 lg:col-span-2"
+        >
+          <h2 className="mb-5 text-lg font-bold">Details</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {FIELDS.map((field) => (
+              <Field
+                key={field.name}
+                {...field}
+                disabled={!form}
+                value={form?.[field.name] || ""}
+                onChange={(e) =>
+                  setForm({ ...form, [field.name]: e.target.value })
+                }
+              />
+            ))}
+          </div>
+          <Button
+            type="submit"
+            className="mt-7"
+            disabled={!isChanged || isSaving}
+          >
+            {isSaving ? "Saving..." : "Save changes"}
+          </Button>
+        </GlassCard>
+      </div>
+    </>
   );
 }
 
 export default ProfilePage;
-
-
-

@@ -2,26 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    background-color: theme("colors.pastel.mist");
+  }
 
+  body {
+    @apply font-sans text-ink antialiased;
+  }
 
-html,
-body {
-  background-color: oklch(93.2% 0.032 255.585);
-  
-  padding: 0;
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  /* Soft light spots behind the glass. Gradients only, so no blur cost. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+        45rem 38rem at 8% 0%,
+        theme("colors.pastel.lilac"),
+        transparent 70%
+      ),
+      radial-gradient(
+        42rem 36rem at 95% 12%,
+        theme("colors.pastel.sky"),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 34rem at 88% 100%,
+        theme("colors.pastel.peach"),
+        transparent 70%
+      ),
+      radial-gradient(
+        38rem 32rem at 15% 100%,
+        theme("colors.pastel.orchid"),
+        transparent 70%
+      ),
+      theme("colors.pastel.mist");
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.brand.DEFAULT");
+    outline-offset: 2px;
+  }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer components {
+  /* Main panels: real blur. Keep to a few per page. */
+  .glass {
+    @apply rounded-glass border border-white/70 bg-white/45 shadow-glass;
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  /* Dialogs and menus: more opaque, they sit above other content. */
+  .glass-strong {
+    @apply rounded-glass border border-white/80 bg-white/80 shadow-glass;
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  /* Areas that hold draggable cards: a backdrop-filter here would break dragging. */
+  .glass-flat {
+    @apply rounded-glass border border-white/70 bg-white/30 shadow-glass;
+  }
+
+  /* Repeated items such as task cards: translucent only, no blur. */
+  .glass-soft {
+    @apply rounded-2xl border border-white/80 bg-white/60 shadow-soft;
+  }
 }
 
-* {
-  box-sizing: border-box;
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass,
+  .glass-strong {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-flat,
+  .glass-soft {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
-
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

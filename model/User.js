@@ -20,7 +20,7 @@ const userSchema = new Schema({
   name: String,
   lastName: String,
    
-  todos: [{ title: String, status: String , description:String }],
+  todos: [{ title: String, status: String , description:String, order: Number }],
   
   createdAt: {
     type: Date,

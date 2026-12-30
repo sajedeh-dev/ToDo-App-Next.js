@@ -1,10 +1,7 @@
-import SignupPage from "../components/template/SignupPage"
-
+import SignupPage from "../components/template/SignupPage";
 
 function Signup() {
-  return (
-    <SignupPage/>
-  )
+  return <SignupPage />;
 }
 
-export default Signup
+export default Signup;
